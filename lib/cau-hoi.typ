@@ -737,8 +737,10 @@
     let da = if vi-dung != none { ("A", "B", "C", "D", "E", "F").at(vi-dung) } else { dap-an }
     voi-hinh({ _dau-cau(diem: diem, prefix: prefix, num: num); cau }, hinh,
       vi-tri: fig-pos, be-rong: fig-width, duoi: {
-    // khoảng cách ĐỀ → phương án cũng theo hệ số gian-dong (1.0 = 6pt như cũ)
-    context v(6pt * _he-so-gian())
+    // 0.4.3: ĐỀ → phương án cách nhau đúng như hai DÒNG thường của một đoạn
+    // (khoảng leading), không còn khoảng cách đoạn 1.2em + 6pt như trước.
+    // `par.leading`/`par.spacing` đều đã nhân hệ số gian-dong.
+    context v(par.leading - par.spacing)
     context {
       let hien = _da-hien(lo-da) and da != none
       // ÉP TRONG DÒNG TRƯỚC rồi mới chấm câu: sau khi ép, `$ ... $` không còn
@@ -754,13 +756,26 @@
           let rong = calc.max(..pa.map(x => measure([#x]).width)) + 42pt
           if 4 * rong <= kich.width { 4 } else if 2 * rong <= kich.width { 2 } else { 1 }
         } else { cot }
-        grid(
-          columns: (1fr,) * so-cot,
-          // gian-dong với tới CẢ khoảng cách giữa các hàng phương án
-          // (hệ số 1.0 = 9pt như cũ ⇒ bài cũ không đổi bố cục).
-          row-gutter: 9pt * _he-so-gian(), column-gutter: 12pt,
-          ..cells,
-        )
+        // 0.4.3: mỗi HÀNG phương án là MỘT DÒNG chữ gồm các hộp bề rộng bằng
+        // nhau ⇒ các phương án trong hàng THẲNG HÀNG THEO CHÂN CHỮ (trước đây
+        // ô lưới canh ĐỈNH ⇒ phương án có phân số bị đẩy thấp hơn phương án
+        // không có phân số). Hộp nhiều dòng thì canh theo dòng đầu.
+        // gian-dong vẫn với tới khoảng cách giữa các hàng (1.0 = 9pt như cũ).
+        let gut = 12pt
+        let w = (kich.width - gut * (so-cot - 1)) / so-cot - 0.01pt
+        let hang = ()
+        let i = 0
+        while i < cells.len() {
+          hang.push(cells.slice(i, calc.min(i + so-cot, cells.len())))
+          i += so-cot
+        }
+        let k = _he-so-gian()
+        for (j, hg) in hang.enumerate() {
+          block(width: 100%, above: if j == 0 { 0pt } else { 9pt * k }, below: 0pt, {
+            set par(justify: false, first-line-indent: 0pt)
+            hg.map(c => box(width: w, c)).join(h(gut))
+          })
+        }
       })
     }
     })

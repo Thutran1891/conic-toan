@@ -9,7 +9,7 @@
 // =====================================================================
 // #import "../baigiang.typ": *
 // #import "@local/conic-toan:0.2.0": * 
-#import "@preview/conic-toan:0.3.7": *
+#import "@preview/conic-toan:0.4.2": *
 
 
 #import "image-12.typ": hinh-be-ca, hinh-cong, hinh-phong-thi, hinh-cau-thang

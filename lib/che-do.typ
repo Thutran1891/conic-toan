@@ -485,26 +485,27 @@
       }),
     )
     // ----- 3 thông tin tuỳ chọn: chỉ hiện mục nào được khai báo -----
+    // 0.4.3: gom về MỘT DÒNG như mẫu đề của Sở —
+    //   Họ và tên: ………… Số báo danh: ………   [ Mã đề 1101 ]
+    // (trước đây họ tên và SBD/lớp nằm hai dòng chồng nhau, ô mã đề bên phải).
     let hien-sbd = sbd != none and sbd != false
     let co-trai = hien-ho-ten or hien-sbd
     if hs == "dethi" and (co-trai or hien-ma-de) {
       v(10pt)
-      let cot-trai = {
-        let dong = ()
-        if hien-ho-ten {
-          dong.push([#_nhan([Họ và tên thí sinh], [Candidate's full name]): #box(width: 1fr, repeat[.])])
-        }
-        if hien-sbd {
-          let nhan-sbd = if sbd == "lop" { _nhan([Lớp], [Class]) } else { _nhan([Số báo danh], [Candidate number]) }
-          dong.push([#nhan-sbd: #box(width: 1fr, repeat[.])])
-        }
-        dong.join(v(4pt))
+      let cham(w) = box(width: w, repeat[.])
+      let nhan-sbd = if sbd == "lop" { _nhan([Lớp], [Class]) } else { _nhan([Số báo danh], [Candidate number]) }
+      let cot-trai = if hien-ho-ten and hien-sbd {
+        [#_nhan([Họ và tên], [Full name]): #cham(1fr) #h(6pt) #nhan-sbd: #cham(3.2cm)]
+      } else if hien-ho-ten {
+        [#_nhan([Họ và tên thí sinh], [Candidate's full name]): #cham(1fr)]
+      } else if hien-sbd {
+        [#nhan-sbd: #cham(1fr)]
       }
-      let o-ma-de = rect(inset: 8pt, stroke: 0.8pt,
+      let o-ma-de = box(stroke: 0.8pt, inset: (x: 8pt, y: 5pt),
         text(weight: "bold")[#_nhan([Mã đề], [Test code]) #if ma-de == none [......] else [#ma-de]])
       if co-trai and hien-ma-de {
-        grid(columns: (1fr, auto), column-gutter: 12pt,
-          cot-trai, align(horizon, o-ma-de))
+        // ô mã đề và dòng chấm cùng một DÒNG chữ ⇒ thẳng hàng theo chân chữ
+        block(width: 100%, [#cot-trai #h(12pt) #o-ma-de])
       } else if co-trai {
         cot-trai
       } else {

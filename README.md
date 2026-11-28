@@ -1475,7 +1475,8 @@ Soạn đề MỘT LẦN trong file kiểu `de-mau.typ`, xuất được 3 bản
 #show: de-toan.with(ho-so: ho-so, tieu-de: [ĐỀ KIỂM TRA...],
   mon: [MÔN TOÁN 12], thoi-gian: "90 phút", truong: [...], ma-de: "101",
   ngay: "30/12/2026",  // bản dethi in "Ngày kiểm tra: ..." dưới dòng thời gian
-  hien-ho-ten: true,   // 3 dòng thông tin thí sinh CHỈ hiện khi khai báo:
+  hien-ho-ten: true,   // thông tin thí sinh CHỈ hiện khi khai báo, gom MỘT dòng
+                       //   (0.4.3+): Họ và tên … Số báo danh … [Mã đề]
   sbd: "sbd",          //   sbd: "sbd"=Số báo danh | "lop"=Lớp | none=ẩn
   hien-ma-de: true,    //   hien-ho-ten / hien-ma-de: bật ô tương ứng
   ti-le-chu: 1.0,   // hệ số phóng cỡ chữ thân — dùng chung cho cả 3 hồ sơ
