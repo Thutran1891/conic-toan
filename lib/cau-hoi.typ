@@ -584,7 +584,11 @@
       let tren = if cat != none {
         if truoc == none { cat.tren } else { truoc + cat.tren }
       } else { _noi-khoi(khoi.slice(0, k)) }
-      block(above: 0pt, below: 0pt, if vi-tri == "left" {
+      // Chữ trong cột hẹp cao gần bằng hình thì dòng đầu của phần còn lại dính
+      // sát (đè) dòng cuối cột hẹp: bù cho đủ một khoảng giãn dòng.
+      let du = calc.max(0pt, cao-hinh - measure(block(width: hep, tren)).height)
+      let bu = calc.max(0pt, par.leading.to-absolute() - du)
+      block(above: 0pt, below: bu, if vi-tri == "left" {
         grid(
           columns: (w-hinh, 1fr), column-gutter: khoang,
           align: (center + top, left + top),
