@@ -1216,6 +1216,11 @@ CHỈ dùng các tên sau (sai tên là lỗi biên dịch):
 #da-giac-tan-so(moc: (..), tan-so: (..))   // đường gấp khúc tần số đứng riêng
 #bieu-do-cot(gia-tri: (0, 1, 2, 3), tan-so: (4, 9, 13, 6),
   ten-x: [Số con])                      // cột RỜI; gia-tri nhận cả chữ ([Đỏ], ...)
+// CỘT KÉP (từ 0.4.4): mỗi dãy (tên, số liệu) hoặc (tên, số liệu, màu); mỗi dãy
+// phải đủ số liệu cho MỌI mục của gia-tri (thiếu thì ghi none). Chú giải tự có.
+#bieu-do-cot-kep(([Nam], (18, 20, 17)), ([Nữ], (22, 19, 24)),
+  gia-tri: ([8A], [8B], [8C]), ten-x: [Lớp], ten-y: [Số học sinh])
+// chu-thich: "duoi" (mặc định) | "tren" | none; rong: 0.7; luoi-ngang: true
 #bieu-do-hop(du-lieu: (3, 4, 5, 6, 8))  // box plot — tự tính tứ phân vị SGK 10
 #bieu-do-hop(tom-tat: (150, 158, 163, 168, 175))   // hoặc 5 số (min,Q1,Q2,Q3,max)
 #bieu-do-quat(([Đi bộ], 25), ([Xe đạp], 30), ([Khác], 45))  // quạt tròn theo %
