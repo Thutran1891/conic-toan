@@ -55,6 +55,10 @@ tham số nêu trong tài liệu đều phải hiểu theo API 0.4.2**. Trong l�
 dùng đúng import `@preview` ở trên. (Ghi chú cũ dặn tránh
 `#gian-dong`/`#cao-that` đã HẾT hiệu lực: chúng có sẵn từ 0.3.2 và 0.3.3.)
 
+**Mới ở 0.4.4** (PR #6783, CHỈ dùng khi file import `@preview/conic-toan:0.4.4` hoặc
+`baigiang.typ`): `vat-the`/`diem-vat`/`bang-vat-the` (hình vật thể, mục 5a) và `#nc`
+(nối cột, mục 3).
+
 **Mới ở 0.4.2** (PR #6230 đã merge 29/10/2026, có trên `@preview`):
 
 - `doan(..., vach: 2)` · `cac-doan(..., vach: ...)` · `duong(..., vach: ...)`
@@ -282,7 +286,7 @@ MẶC ĐỊNH `false`; chỉ đặt `true` khi người dùng YÊU CẦU trộn 
 Nguyên tắc (lib tự lo, không phải viết thêm gì):
 
 - Xáo các CÂU trong cùng một NHÓM THỂ LOẠI: nhóm `tn` xáo với nhau, `ds` với
-  `ds`, `tln` với `tln`. Câu `tl` GIỮ NGUYÊN thứ tự.
+  `ds`, `tln` với `tln`, `nc` với `nc` (câu `nc` trộn cột phải). Câu `tl` GIỮ NGUYÊN thứ tự.
 - "Nhóm" = dãy câu CÙNG LOẠI đứng liền nhau. `#phan` hay một đoạn văn xen giữa
   là hết nhóm ⇒ câu KHÔNG nhảy qua tiêu đề phần.
 - Xáo 4 PHƯƠNG ÁN A/B/C/D của `tn`. Các Ý a/b/c/d của `ds` GIỮ NGUYÊN.
@@ -321,11 +325,11 @@ typst compile --input ma=0102 --input ho-so=dethi   de.typ de-0102.pdf
 
 Tài liệu không đi qua `de-toan`: `#show: hoan-vi-de.with(true, mam: "0102")`.
 
-## 3. Tám dạng bài (cách gọi GIỐNG NHAU ở cả 3 chế độ)
+## 3. Các dạng bài (cách gọi GIỐNG NHAU ở cả 3 chế độ)
 
 QUY ƯỚC VÀNG: trong `loi-giai:`, **mỗi dấu `\` là một bước xuất hiện khi trình chiếu** — hãy tách lời giải thành 2–4 dòng ngắn, mỗi dòng một ý trọn vẹn, kết thúc bằng dòng "Chọn *X*." (với TN) hoặc "Vậy ...".
 
-⛔ **QUY TẮC BẮT BUỘC — KHÔNG viết `tieu-de:` cho 4 dạng đề thi `#tn`, `#ds`, `#tln`, `#tl`.** Lý do: ở chế độ `dethi`/`loigiai` (bản in) tieu-de bị bỏ qua hoàn toàn; ở beamer nếu bỏ, slide dùng nhãn mặc định trung tính ("Trắc nghiệm" / "Đúng — Sai" / "Trả lời ngắn" / "Tự luận"). Câu hỏi không dính tiêu đề riêng ⇒ có thể **trộn đề, xáo trật tự, ghép giữa các file** mà không lộ nguồn gốc bài học. Các dạng bài giảng `#vd`, `#hd`, `#lt`, `#vdtt` **VẪN GIỮ** `tieu-de:` bình thường vì chúng đứng trong bài giảng cần nêu chủ đề slide.
+⛔ **QUY TẮC BẮT BUỘC — KHÔNG viết `tieu-de:` cho các dạng đề thi `#tn`, `#ds`, `#tln`, `#nc`, `#tl`.** Lý do: ở chế độ `dethi`/`loigiai` (bản in) tieu-de bị bỏ qua hoàn toàn; ở beamer nếu bỏ, slide dùng nhãn mặc định trung tính ("Trắc nghiệm" / "Đúng — Sai" / "Trả lời ngắn" / "Tự luận"). Câu hỏi không dính tiêu đề riêng ⇒ có thể **trộn đề, xáo trật tự, ghép giữa các file** mà không lộ nguồn gốc bài học. Các dạng bài giảng `#vd`, `#hd`, `#lt`, `#vdtt` **VẪN GIỮ** `tieu-de:` bình thường vì chúng đứng trong bài giảng cần nêu chủ đề slide.
 
 QUY ƯỚC LỜI GIẢI DÀI: phần chưa lộ KHÔNG chiếm chỗ (như `\pause` của LaTeX beamer) nên lời giải dài không còn sinh trang trắng đệm. Từ 10/08/2026, khi lời giải vẫn cao hơn thân slide thì thư viện **TỰ ĐO và TỰ NGẮT** phần dư sang slide "Hướng dẫn giải (tiếp)" (đề dài quá thì slide đầu chỉ có đề) — không còn cảnh đề bài bị in lại xen giữa các trang lời giải. Muốn giữ nếp cũ cho một tài liệu: `#tu-ngat-man(false)`. Tuy vậy máy chỉ cắt cho VỪA TRANG, không biết đâu là chỗ ngắt HỢP NGHĨA, nên vẫn NÊN tự chèn dòng `#sang-man \` tại ranh giới giữa các ý a), b)… hoặc giữa các giai đoạn giải khi lời giải quá 15 dòng (quá 10 dòng nếu đề đã có bảng biến thiên/đồ thị/hình vẽ). Dấu này bị bỏ qua ở bản in A4 nên cứ an tâm chèn. ⚠️ Đặt `#sang-man` trên MỘT DÒNG RIÊNG và nhớ dấu `\` ở CUỐI dòng chữ ngay trước nó — viết dính vào dòng trên thì dấu vẫn ăn nhưng ngắt sai chỗ. Ví dụ:
 
@@ -476,6 +480,18 @@ trước. Hình kèm lời giải LUÔN đưa ra `fig-giai:`.
   sao cho số đo góc lượng giác $(O A, O M)$ bằng $x$?],
   loi-giai: [Đúng một điểm $M$, nên $sin x$ và $cos x$ xác định duy nhất.])
 #hdkp([Câu mở đầu ghi thẻ đúng dáng SGK.], nhan: [HĐ1])
+
+// NỐI CỘT (0.4.4) — 4 ý, 6 kết quả. Viết KẾT QUẢ ĐÚNG ngay cạnh mỗi ý, gói tự xáo
+// cột phải và tự ghi đáp án; nhieu: là các kết quả sai.
+#nc([Cho hàm số $y = x^3 - 3x$.],
+  (([Hàm số đạt cực đại tại $x =$], [$-1$]),
+   ([Hàm số đạt cực tiểu tại $x =$], [$1$]),
+   ([Giá trị cực đại của hàm số là], [$2$]),
+   ([Giá trị cực tiểu của hàm số là], [$-2$])),
+  nhieu: ([$0$], [$3$]),
+  loigiai: [$y' = 3x^2 - 3 = 0 <=> x = plus.minus 1$. \ Lập bảng biến thiên suy ra kết quả.])
+// Chép đề có sẵn A–F thì: #nc([đề], (ý 1..4), (kết quả A..F), dap-an: "CAEB").
+// Tuỳ chọn: dau-cot: ([Cột I], [Cột II]) | o-dien: true (ô trả lời) | khoa-pa: true.
 ```
 
 ### 3b. Chia cột các item — `#cot-item`
@@ -1034,6 +1050,37 @@ Ra `PHƯƠNG PHÁP 1 — Tìm số hạng tổng quát`. Bỏ `ten:` thì chỉ 
 // | giao-hai-duong-tron(O1, r1, O2, r2) | tiep-diem(O, r, M)
 ```
 
+### 5a. Hình vật thể cho bài toán thực tế — `vat-the` (0.4.4)
+
+Bài thực tế (hải đăng, tàu, flycam, người thả diều, bóng cây…) PHẢI có hình vật
+thật bằng `vat-the`, đúng vật nêu trong đề; KHÔNG tự vẽ vật từ đa giác.
+
+```typst
+#hinh(w: 7cm, ctx => {
+  let C = (0, 0); let D = (0, 30)
+  let T = (30 / calc.tan(35deg), 0)
+  vat-the("hai-dang", C, D)          // HAI điểm: chân, đỉnh (người: điểm sau là MẮT)
+  vat-the("tau", T, rong: 1.4cm)     // MỘT điểm + rong: hoặc cao: (cm, hoặc số = đơn vị hình)
+  doan(C, T); doan(T, D, dut: true)
+})
+// Tuỳ chọn: goc: 30deg | lat: true | mau: blue | dx: dy: | kieu: "net" (nét đen) |
+//   ngang: (bề ngang nhà, tường, vách đá, thang, sông) | xien: true (tháp nghiêng)
+// xuc-xac: so: 6 (mặt trước) hoặc so: (trước, trên, phải), mau-cham: red
+// diem-vat("nguoi", chan, dinh, "tay") TRẢ toạ độ tay/mắt/đèn… để nối dây, tia nhìn.
+```
+
+CHỈ dùng các tên sau (sai tên là lỗi biên dịch):
+
+| Nhóm | Tên |
+| --- | --- |
+| Con người | `nguoi` `nguoi-gio-tay` `nguoi-di-bo` `nguoi-ngoi` `nguoi-xe-dap` `nguoi-mo-to` `hoc-sinh` |
+| Cây cối | `cay` `cay-phuong` `cay-thong` `cay-dua` `cay-bui` `khom-co` `bong-hoa` `chau-cay` `hoa-sen` |
+| Con vật | `chim` `kien` `buom` `ca` `meo` `cho` `ga` `oc-sen` `ech` |
+| Phương tiện | `may-bay` `truc-thang` `drone` `khinh-khi-cau` `ten-lua` `o-to` `xe-may` `xe-dap` `xe-buyt` `xe-tai` `tau-hoa` `tau` `thuyen` `con-do` `tau-ngam` |
+| Công trình | `toa-nha` `nha-ngoi` `truong-hoc` `thap` `lau-dai` `hai-dang` `cot-co` `cot-den` `cot-dien` `ang-ten` `tuong-dai` `tuong-gach` `cau` `hang-rao` `leu` |
+| Thiên nhiên | `nui` `vach-da` `tang-da` `ho` `rung` `song` `song-bien` `may` `mat-troi` `mat-trang` |
+| Đồ vật | `coc` `cot` `thang` `guong` `giac-ke` `qua-bong` `dieu` `khung-thanh` `co-cam-tay` `vien-gach` `can` `dong-ho` `nhiet-ke` `dong-xu` `dong-xu-sap` `dong-xu-ngua` `xuc-xac` `hop-qua` `ban-ghe` `ti-vi` |
+
 ### 5b. Sáu định nghĩa vẽ hình nâng cao (MỚI)
 
 ```typst
@@ -1476,6 +1523,7 @@ XÁC dạng căn thức); `hien-so` chỉ cho số nguyên/phân số; số vô 
 - [ ] **KHÔNG có `#vd`/`#tn`/`#ds`/`#tln`/`#tl`/`#hd`/`#lt`/`#vdtt` nào bị bọc bên trong `#slide[...]`** (mọi lời gọi phải ở cấp cao nhất, ngang hàng với `#slide`/`#muc`/`#phan`) — nếu vi phạm sẽ lỗi *"set page only at top level"*, preview trắng?
 - [ ] Mỗi `#slide[...]` có dùng `#lo(n)` / `#chi(n)` / `#an(n)` / `#hien-khoang(tu, den)` đã khai báo `so-buoc: N` với `N >=` chỉ số bước lớn nhất chưa?
 - [ ] Bài Oxyz có TÍNH toán (toạ độ vectơ, khoảng cách, trọng/trực tâm, phương trình mặt phẳng/đường thẳng/mặt cầu) đã gọi hàm của `oxyz-toan.typ` (`mat-phang-qua-3-diem`, `pt-mat-phang`, `hien-do-dai`…) thay vì tự tính rồi gõ số?
+- [ ] Bài thực tế có hình thì vật trong đề đã vẽ bằng `vat-the` với tên có trong bảng mục 5a?
 - [ ] Mọi điểm trong `#hinh` đã DỰNG từ giả thiết (mục 1e), không còn toạ độ ước lượng kiểu `(2.8, 4.85)`; đại lượng đề hỏi đo trên hình bằng đúng đáp số?
 - [ ] Hình HÌNH HỌC THUẦN (tam giác, đường tròn, hình chóp…) đã BỎ TRỐNG `xmin`/`xmax`/`ymin`/`ymax` cho gói tự dò cửa sổ ôm sát nét vẽ; chỉ hình có `truc`/`luoi`/`he-truc`/`gach-vung` mới khai đủ bốn cạnh?
 - [ ] Vẽ miền nghiệm BPT dùng `#mien-nghiem` + `bpt(...)`, diện tích hình phẳng dùng `#dien-tich-2-ham`, sơ đồ cây dùng `#so-do-cay` + `nut(...)`, toạ độ Oxyz có đơn vị dùng `#oxyz` (KHÔNG tự vẽ tay bằng nguyên thuỷ khi đã có hàm dựng sẵn)?

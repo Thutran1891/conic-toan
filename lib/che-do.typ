@@ -18,7 +18,7 @@
 //    tên cũ mc/tf/sa và dòng tao-cau-hoi cũ vẫn dùng được)
 // =====================================================================
 #import "slide.typ": slide, muc, bai-giang, lo, vi-du, loi-giai, _ho-so, _la-sach, _buoc-ht, gian-dong, _gd, _dat-gian, _he-so-gian, _gian-ht, _bd-cau, cao-that, _cao-that, _chong-net, voi-cao-that, _vung-than, _tieng-anh, _nhan
-#import "cau-hoi.typ": cau-mc, cau-tf, cau-sa, cau-tl, cau-hd, cau-lt, cau-vdtt, cau-kham-pha, cau-trai-nghiem, cau-thao-luan, cau-hdkp, bat-dap-an, tat-dap-an, voi-hinh, True, Dung, _la-y
+#import "cau-hoi.typ": cau-mc, cau-tf, cau-sa, cau-nc, _chu-nc, _da-nc, cau-tl, cau-hd, cau-lt, cau-vdtt, cau-kham-pha, cau-trai-nghiem, cau-thao-luan, cau-hdkp, bat-dap-an, tat-dap-an, voi-hinh, True, Dung, _la-y
 
 // Gộp tham số kiểu mới / kiểu cũ: ưu tiên giá trị kiểu mới nếu được đặt.
 #let _uu-tien(moi, cu) = if moi != none { moi } else { cu }
@@ -42,7 +42,7 @@
 //
 // NGUYÊN TẮC (chốt 08/2026):
 //   • Hoán vị các CÂU trong cùng MỘT NHÓM THỂ LOẠI: nhóm tn xáo với nhau,
-//     nhóm ds xáo với nhau, nhóm tln xáo với nhau. Câu tl GIỮ NGUYÊN thứ tự.
+//     nhóm ds xáo với nhau, nhóm tln, nhóm nc cũng vậy. Câu tl GIỮ NGUYÊN thứ tự.
 //     "Nhóm" = dãy câu CÙNG LOẠI đứng liền nhau (chỉ cách nhau bằng dòng
 //     trống). Gặp #phan, một đoạn văn xen giữa, một câu tl... là hết nhóm và
 //     sang nhóm mới ⇒ câu KHÔNG BAO GIỜ nhảy qua tiêu đề phần.
@@ -95,10 +95,11 @@
 }
 
 // ---------- Nhãn nhận diện câu (đánh dấu chỗ được phép xáo) ----------
-#let _hv-nhan = (tn: <bg-cau-tn>, ds: <bg-cau-ds>, tln: <bg-cau-tln>)
+#let _hv-nhan = (tn: <bg-cau-tn>, ds: <bg-cau-ds>, tln: <bg-cau-tln>, nc: <bg-cau-nc>)
 #let _gan-tn(c) = [#c <bg-cau-tn>]
 #let _gan-ds(c) = [#c <bg-cau-ds>]
 #let _gan-tln(c) = [#c <bg-cau-tln>]
+#let _gan-nc(c) = [#c <bg-cau-nc>]
 
 // Phần tử "trắng" giữa hai câu (dòng trống, xuống dòng, khoảng trắng,
 // metadata) — bỏ qua khi gom nhóm và LUÔN giữ nguyên vị trí lúc ghép lại.
@@ -110,7 +111,7 @@
   f == _hv-f-space or f == parbreak or f == linebreak or f == metadata
 }
 
-// Loại của một phần tử: "tn" | "ds" | "tln" | none.
+// Loại của một phần tử: "tn" | "ds" | "tln" | "nc" | none.
 // Nếu markup bọc câu trong một sequence MỘT phần tử thì bóc thêm một lớp.
 #let _hv-loai(c) = {
   if type(c) != content { return none }
@@ -118,6 +119,7 @@
   if l == _hv-nhan.tn { return "tn" }
   if l == _hv-nhan.ds { return "ds" }
   if l == _hv-nhan.tln { return "tln" }
+  if l == _hv-nhan.nc { return "nc" }
   if l == none and c.has("children") {
     let ct = c.children.filter(x => not _hv-trong(x))
     if ct.len() == 1 { return _hv-loai(ct.first()) }
@@ -943,6 +945,101 @@
   }
 })
 
+// ---------- #nc — NỐI CỘT: ghép mỗi ý bên trái với một kết quả bên phải ----------
+// FORM 1 (khuyên dùng) — kết quả đúng viết ngay cạnh ý, gói tự xếp chữ cái:
+//   #nc(
+//     [Cho hàm số $y = f(x)$ có bảng biến thiên như sau.],
+//     (
+//       ([Hàm số đạt cực đại tại điểm $x =$], [$-1$]),   // (ý, kết quả đúng)
+//       ([Hàm số đạt cực tiểu tại điểm $x =$], [$3$]),
+//       ([Giá trị cực đại của hàm số là $y =$], [$6$]),
+//       ([Giá trị cực tiểu của hàm số là $y =$], [$-26$]),
+//     ),
+//     nhieu: ([$-2$], [$-19$]),                          // kết quả gây nhiễu
+//     loigiai: [...],
+//   )
+//   Cột phải được xáo TẤT ĐỊNH (cùng đề luôn ra cùng thứ tự); `thu-tu: (3, 0, 5, …)`
+//   để tự xếp, chỉ số tính trên dãy kết quả đúng rồi đến kết quả nhiễu.
+// FORM 2 — chép nguyên đề có sẵn: hai cột và chữ cái đáp án
+//   #nc([Đề], ([ý 1], [ý 2], [ý 3], [ý 4]), ([A], [B], [C], [D], [E], [F]), dap-an: "CAEB")
+// Bật `hoan-vi` ở de-toan thì cột phải được trộn theo mã đề (cả hai form), đáp án
+// đổi theo; các ý cột trái giữ nguyên thứ tự. `khoa-pa: true` để giữ nguyên câu này.
+#let nc(
+  cau, cot-trai, ..cot-phai, nhieu: (), thu-tu: auto, dap-an: none, diem: none,
+  hinh: none, fig: none, fig-pos: "right", fig-width: auto,
+  loi-giai: none, loigiai: none, dau-cot: none, rong-phai: auto, o-dien: false,
+  lines: 0, cho-trong: 0pt, num: auto, prefix: auto, boxed: false,
+  cham: auto, trong-dong: auto, khoa-pa: false,
+  fig-giai: none, hinh-giai: none, fig-giai-pos: "right", fig-giai-width: auto,
+  fig-giai-moi-man: auto, gian-dong: auto, tieu-de: auto,
+) = _gan-nc(context {
+  let tieu-de = if tieu-de == auto { _nhan([Nối cột], [Matching]) } else { tieu-de }
+  let lg = _uu-tien(loigiai, loi-giai)
+  let hinh = _uu-tien(fig, hinh)
+  let hg = _uu-tien(fig-giai, hinh-giai)
+  let hg-t = _hg-tiep(hg, fig-giai-moi-man)
+  let gd = gian-dong
+  let _hvt = _hv.get()
+  let tron = _hvt.bat and not khoa-pa
+  let mam = _hvt.mam + (_bd-cau.goc.get() + _bd-cau.cnt.get().first() + 1) * 104729
+  let theo-cap = cot-phai.pos().len() == 0
+  let (trai, phai, da) = if theo-cap {
+    assert(cot-trai.all(c => type(c) == array and c.len() == 2),
+      message: "nc: thiếu cột phải. Viết mỗi ý thành cặp ([ý], [kết quả đúng]), hoặc đưa thêm mảng cột phải kèm dap-an")
+    // hai ý cùng kết quả thì dùng chung một ô bên phải
+    let phai = ()
+    for c in cot-trai.map(c => c.at(1)) + nhieu { if c not in phai { phai.push(c) } }
+    let n = range(phai.len())
+    let tt = if tron { _hv-xao(n, mam) } else if thu-tu != auto { thu-tu } else { _hv-xao(n, repr(cot-trai) + repr(nhieu)) }
+    assert(tt.sorted() == n, message: "nc: thu-tu phải là một hoán vị của 0 .. " + str(phai.len() - 1))
+    (cot-trai.map(c => c.at(0)), tt.map(i => phai.at(i)),
+      cot-trai.map(c => _chu-nc.at(tt.position(i => phai.at(i) == c.at(1)))))
+  } else {
+    let phai = cot-phai.pos().first()
+    let da = _da-nc(dap-an)
+    if tron and da.len() > 0 {
+      let tt = _hv-xao(range(phai.len()), mam)
+      (cot-trai, tt.map(i => phai.at(i)), da.map(c => _chu-nc.at(tt.position(i => _chu-nc.at(i) == c))))
+    } else { (cot-trai, phai, da) }
+  }
+  let goi(..them) = cau-nc(
+    cau, trai, phai, dap-an: da, diem: diem, hinh: hinh, cham: cham,
+    trong-dong: trong-dong, dau-cot: dau-cot, rong-phai: rong-phai, o-dien: o-dien, khoa-pa: khoa-pa,
+    fig-pos: fig-pos, fig-width: fig-width, lines: lines, cho-trong: cho-trong,
+    num: num, prefix: prefix, boxed: boxed,
+    hinh-giai: if _la-mang-hinh(hg) { none } else { _hg-gop(hg) },
+    fig-giai-pos: fig-giai-pos, fig-giai-width: fig-giai-width, ..them,
+  )
+  if _la-sach(_ho-so.get()) {
+    _voi-gian(gd, goi(loi-giai: if _la-mang-hinh(hg) {
+      _giai-a4-mang(lg, hg, fig-giai-pos, fig-giai-width)
+    } else { _ghep(lg) }))
+  } else {
+    let dung(dg, co-de) = if co-de {
+      _voi-gian(gd, [
+        #goi(lo-da: 1)
+        #_giai-kem-hinh(giai-buoc(dg, gian-dong: gd, do: true), _hg-1(hg, 0), fig-giai-pos, fig-giai-width, do: true)
+      ])
+    } else {
+      // Đo KÈM hình (xem chú thích ở #vd).
+      _voi-gian(gd, _giai-kem-hinh(
+        giai-buoc(dg, tu: 1, nhan: [#_nhan([Hướng dẫn giải], [Solution]) (#_nhan([tiếp], [continued])). ], gian-dong: gd, do: true),
+        _hg-1(hg-t, 1), fig-giai-pos, fig-giai-width, do: true))
+    }
+    let (man, cs) = _cat-man-vua(tach-man(lg), dung)
+    let buoc-da = 2 + man.at(0).len()
+    slide(tieu-de: tieu-de, so-buoc: buoc-da)[
+      #_voi-gian(gd, [
+        #goi(lo-da: buoc-da)
+        #_giai-kem-hinh(giai-buoc(man.at(0), gian-dong: gd), _hg-1(hg, 0), fig-giai-pos, fig-giai-width)
+      ])
+    ]
+    _man-tiep(man, tieu-de, gd: gd, cs: cs,
+      hg: hg-t, hg-pos: fig-giai-pos, hg-width: fig-giai-width)
+  }
+})
+
+
 // Bộ dựng chung cho 4 dạng "kiểu tự luận" (TL/HĐ/LT/VDTT).
 // ng: chữ trên đầu khối lời giải ở bản BEAMER (auto = "Hướng dẫn giải"; dạng
 // #hdkp truyền "Gợi ý"). Bản A4 thì chính `ham-cau` lo (xem `cau-hdkp`).
@@ -1653,8 +1750,8 @@
   none
 }
 
-// ---------- #bang-dap-an — 3 bảng đáp án tn / ds / tln ----------
-// Tự thu thập đáp án MỌI câu tn/ds/tln trong tài liệu (qua metadata <bg-da>)
+// ---------- #bang-dap-an — bảng đáp án tn / ds / tln / nc ----------
+// Tự thu thập đáp án MỌI câu tn/ds/tln/nc trong tài liệu (qua metadata <bg-da>)
 // rồi dựng bảng theo mẫu đề 2025. Mỗi loại đánh số 1..n độc lập.
 //   #bang-dap-an(ma-de: "0101")
 // Tham số:
@@ -1691,7 +1788,8 @@
     let ds-tn = items.filter(x => x.loai == "tn")
     let ds-ds = items.filter(x => x.loai == "ds")
     let ds-tln = items.filter(x => x.loai == "tln")
-    if ds-tn.len() + ds-ds.len() + ds-tln.len() > 0 {
+    let ds-nc = items.filter(x => x.loai == "nc")
+    if ds-tn.len() + ds-ds.len() + ds-tln.len() + ds-nc.len() > 0 {
       let td = if tieu-de == auto {
         if ma-de != none {
           [#_nhan([BẢNG ĐÁP ÁN MÃ ĐỀ], [ANSWER KEY — TEST CODE]) #ma-de]
@@ -1768,6 +1866,18 @@
             column-gutter: 8pt, row-gutter: 8pt, align: left + horizon,
             ..ds-tln.enumerate().map(p => o-tln(p.at(0), p.at(1))))
         }
+
+        // ===== 4) Nối cột =====
+        if ds-nc.len() > 0 {
+          tieu-muc(_nhan([Bảng đáp án các câu nối cột], [Matching answers]))
+          let o-nc(i, x) = box(stroke: 0.7pt + luma(45%), radius: 2.5pt, inset: (x: 8pt, y: 6pt),
+            baseline: 30%)[
+            #text(fill: _do, weight: "bold")[#_nhan([Câu], [Question]) #(i + 1).]~~#h(2pt)#x.da.enumerate().map(((j, c)) => [#(j + 1) – #text(weight: "bold")[#c]]).join(h(8pt))
+          ]
+          grid(columns: (auto,) * calc.min(ds-nc.len(), 2),
+            column-gutter: 8pt, row-gutter: 8pt, align: left + horizon,
+            ..ds-nc.enumerate().map(p => o-nc(p.at(0), p.at(1))))
+        }
       }
 
       if la-sach {
@@ -1788,11 +1898,13 @@
 #let mc = tn
 #let tf = ds
 #let sa = tln
+// #noi-cot là tên dài của #nc.
+#let noi-cot = nc
 
 // TƯƠNG THÍCH NGƯỢC: các file cũ vẫn gọi được
 //   #let (vd, tn, ds, tln, tl, hd, lt, vdtt, phan) = tao-cau-hoi(ho-so)
 // (tham số ho-so nay không còn cần thiết — hồ sơ đọc từ trạng thái).
 #let tao-cau-hoi(..thua) = (
   vd: vd, tn: tn, ds: ds, tln: tln, tl: tl, hd: hd, lt: lt, vdtt: vdtt,
-  phan: phan, mc: tn, tf: ds, sa: tln,
+  phan: phan, mc: tn, tf: ds, sa: tln, nc: nc,
 )
