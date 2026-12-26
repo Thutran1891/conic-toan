@@ -1065,6 +1065,7 @@ thật bằng `vat-the`, đúng vật nêu trong đề; KHÔNG tự vẽ vật t
 })
 // Tuỳ chọn: goc: 30deg | lat: true | mau: blue | dx: dy: | kieu: "net" (nét đen) |
 //   ngang: (bề ngang nhà, tường, vách đá, thang, sông) | xien: true (tháp nghiêng)
+// song: có sẵn cá, sen, bèo; sinh-vat: false -> chỉ mặt nước (khi hình nhiều chữ)
 // xuc-xac: so: 6 (mặt trước) hoặc so: (trước, trên, phải), mau-cham: red
 // diem-vat("nguoi", chan, dinh, "tay") TRẢ toạ độ tay/mắt/đèn… để nối dây, tia nhìn.
 ```
@@ -1076,6 +1077,7 @@ CHỈ dùng các tên sau (sai tên là lỗi biên dịch):
 | Con người | `nguoi` `nguoi-gio-tay` `nguoi-di-bo` `nguoi-ngoi` `nguoi-xe-dap` `nguoi-mo-to` `hoc-sinh` |
 | Cây cối | `cay` `cay-phuong` `cay-thong` `cay-dua` `cay-bui` `khom-co` `bong-hoa` `chau-cay` `hoa-sen` |
 | Con vật | `chim` `kien` `buom` `ca` `meo` `cho` `ga` `oc-sen` `ech` |
+| Dưới nước | `ca-chep` `ca-koi` `ca-vang` `dan-ca` `tom` `cua` `rua` `la-sen` `la-sen-cao` `bup-sen` `khom-sen` `bui-beo` `beo-tay` `rong` `ech-la-sen` `ao-sen` |
 | Phương tiện | `may-bay` `truc-thang` `drone` `khinh-khi-cau` `ten-lua` `o-to` `xe-may` `xe-dap` `xe-buyt` `xe-tai` `tau-hoa` `tau` `thuyen` `con-do` `tau-ngam` |
 | Công trình | `toa-nha` `nha-ngoi` `truong-hoc` `thap` `lau-dai` `hai-dang` `cot-co` `cot-den` `cot-dien` `ang-ten` `tuong-dai` `tuong-gach` `cau` `hang-rao` `leu` |
 | Thiên nhiên | `nui` `vach-da` `tang-da` `ho` `rung` `song` `song-bien` `may` `mat-troi` `mat-trang` |
